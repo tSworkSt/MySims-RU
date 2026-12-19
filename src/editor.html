@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Редактор перевода</title>
+<style>
+:root{color-scheme:light;--text:#193749;--muted:#51687b;--green:#00694f;--border:#d2e0e5;--paper:#fff;--bg:#f2f6f7;--warn:#9b4800;--yellow:#fff1d8;--blue:#226393}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main,header>div,.bar>div{width:min(1200px,94%);margin:auto}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--paper);border:1px solid #b9cdd5;border-radius:8px;min-width:0}
+button,select,input{font-size:14px;min-height:38px;padding:7px 12px}
+button,select,summary{cursor:pointer}
+button{font-weight:600;white-space:nowrap}
+button:not(:disabled):hover{background:#e2f2ef;border-color:#76aa9d}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:not(:disabled):hover{background:#00533e}
+:focus-visible{outline:3px solid #63c0b7;outline-offset:2px}
+[hidden]{display:none!important}
+.flex{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.between{justify-content:space-between}
+header{background:#12384b;color:white;padding:24px 0}
+header>div{gap:20px!important}
+h1{font-size:clamp(23px,3vw,31px);line-height:1.2;margin:0 0 3px;letter-spacing:-.03em}
+.brand{gap:15px;flex-wrap:nowrap}
+.mark{width:53px;height:53px;flex-shrink:0}
+.sub{color:#c4e6ea;font-size:14px}
+.stats{width:min(100%,340px)}
+#coverage{font-size:14px;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#39586b;margin-top:8px}
+progress::-webkit-progress-bar{background:#39586b}
+progress::-webkit-progress-value{background:#7de0ba}
+progress::-moz-progress-bar{background:#7de0ba}
+.bar{background:var(--paper);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;box-shadow:0 2px 6px #19374908}
+.bar>div{padding:14px 0}
+.filters{display:grid;grid-template-columns:1.4fr 1.15fr 1fr 1fr;gap:12px}
+label span,.cap{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.filters input,.filters select{width:100%}
+.export{margin-top:12px;gap:12px}
+#saveGroup{max-width:330px;flex:1}
+#dirty{font-size:13px;color:var(--muted)}
+#dirty.pending{color:var(--warn);font-weight:600}
+#save{display:flex;align-items:center;gap:7px}
+details{margin:16px 0;font-size:14px;color:var(--muted)}
+summary{font-weight:600;color:var(--blue)}
+details ol{margin:8px 0;padding-left:22px;max-width:920px}
+details li{margin:5px 0}
+.nav{color:var(--muted);margin:16px 0 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.pager span{padding:0 6px}
+.pager button{min-height:32px;padding:4px 11px}
+article{border-radius:12px;border:1px solid var(--border);background:var(--paper);margin:0 0 14px;box-shadow:0 2px 3px #19374904}
+article.changed{border-color:#5aa494;box-shadow:inset 3px 0 var(--green)}
+article>div:first-child{padding:12px 17px;border-bottom:1px solid #e8eef0}
+.key{font:600 13px/1.5 Consolas,monospace;overflow-wrap:anywhere;min-width:0}
+.pill{display:inline-block;font-size:12px;border-radius:6px;line-height:1.6;padding:2px 8px;background:#e8f0f7;color:#335f85;font-weight:600}
+.version{background:#eeebfc;color:#644797}
+.legacy{background:#e6f0f6;color:#285d7a}
+.manual{background:#dff5e8;color:var(--green)}
+.missing{background:var(--yellow);color:#844100}
+.file,.mini{font-size:13px;min-height:26px;padding:2px 7px;border-color:transparent;color:var(--blue);font-weight:600}
+.file{max-width:100%;overflow:hidden;text-overflow:ellipsis;background:#eff5f8}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:11px 17px 15px}
+.cols>div{min-width:0}
+.cols .cap{min-height:27px;display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:wrap}
+.source,textarea{font-size:16px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.source{padding:8px 0;max-height:300px;overflow:auto}
+textarea{display:block;width:100%;padding:8px 10px;resize:vertical;min-height:75px;border-color:#c3d6dc}
+textarea:focus{border-color:#008b75;outline:2px solid #b4e1d7;outline-offset:0}
+textarea[aria-invalid=true]{border-color:#cb780d}
+.tokens{gap:5px;margin-top:6px}
+.tokens button{font:13px/1.5 Consolas,monospace;background:#eff5f8;color:#255a71;min-height:26px;padding:2px 7px;white-space:normal;overflow-wrap:anywhere}
+.alert{padding:8px 12px;background:var(--yellow);color:var(--warn);border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+.notice{color:var(--muted);background:#e4edf1;padding:20px;border-radius:10px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#143849;color:white;padding:12px 20px;box-shadow:0 4px 16px #12384b30;border-radius:10px;width:max-content;max-width:92%;z-index:4;overflow-wrap:anywhere}
+footer{padding:8px 0 32px;color:var(--muted);font-size:13px}
+@media(max-width:850px){
+.filters{grid-template-columns:1fr 1fr;gap:8px}
+.bar{position:static}
+.cols{grid-template-columns:minmax(0,1fr);gap:4px}
+header{padding:17px 0}
+.stats{width:100%}
+.export>div{width:100%}
+#saveGroup{max-width:100%;min-width:120px}
+}
+@media(max-height:680px){.bar{position:static}}
+@media(max-width:520px){
+header .mark{display:none}
+.saveArea{display:grid;grid-template-columns:1fr auto}
+#saveGroup{grid-column:1/-1;width:100%}
+.cols{padding:10px 12px 14px}
+.filters select,.filters input{padding:6px;font-size:13px}
+article>div:first-child{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="flex between">
+  <div class="flex brand">
+   <svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
+    <path d="M5 6h28a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H17l-9 7v-7H5a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5" fill="#abdfec"/>
+    <path d="m9 27 6-16h4l6 16h-4l-1-3h-6l-1 3zm6-6h4l-2-6z" fill="#12384b"/>
+    <path d="M24 19h27a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5h-3v7l-9-7H24a5 5 0 0 1-5-5V24a5 5 0 0 1 5-5" fill="#85e5ba"/>
+    <path d="M44 25v16h-4v-6h-2l-4 6h-5l5-7a4.8 4.8 0 0 1 2-9zm-4 3h-3a2 2 0 0 0 0 4h3z" fill="#12384b"/>
+   </svg>
+   <div><h1 id="game">__GAME__</h1><div class="sub">Редактор русского перевода</div></div>
+  </div>
+  <div class="stats">
+   <div class="flex between"><span id="coverage">Загрузка…</span><strong id="percent"></strong></div>
+   <progress id="progress" aria-label="Готовность перевода"></progress>
+  </div>
+ </div>
+</header>
+<div class="bar" id="bar">
+ <div>
+  <div class="filters">
+   <label><span>Поиск</span><input id="query" type="search" placeholder="Текст или ключ" autocomplete="off"></label>
+   <label><span>Файл перевода</span><select id="group"><option value="">Все файлы</option></select></label>
+   <label><span>Перевод</span><select id="status">
+    <option value="">Все строки</option><option value="missing" selected>Без перевода</option>
+    <option value="legacy">Из старой версии</option><option value="manual">Ручной перевод</option>
+    <option value="dirty">Не сохранено</option><option value="warn">С предупреждениями</option>
+   </select></label>
+   <label><span>Версия оригинала</span><select id="version">
+    <option value="">Любая</option><option value="diff">Новые и изменённые</option>
+    <option value="new">Новые</option><option value="changed">Изменённые</option><option value="original">Без изменений</option>
+   </select></label>
+  </div>
+  <div class="flex between export">
+   <div class="flex"><button id="reset">Сбросить фильтры</button><span id="dirty" role="status"></span></div>
+   <div class="flex saveArea">
+    <select id="saveGroup" aria-label="Файл для скачивания"></select>
+    <button id="save" class="primary" title="Скачать выбранный файл перевода (Ctrl+S)">
+     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4"/></svg>
+     Скачать JSON
+    </button>
+    <button id="open" title="Загрузить ранее скачанный файл перевода">Открыть JSON</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+   </div>
+  </div>
+ </div>
+</div>
+<main>
+ <noscript>Для работы редактора нужно включить JavaScript.</noscript>
+ <details>
+  <summary>Как перевести строку и отправить правку</summary>
+  <ol>
+   <li>Выберите файл или найдите строку по ключу. Фильтр «Без перевода» показывает строки, для которых в игре остаётся английский текст. При редактировании строка остаётся на экране до обновления списка.</li>
+   <li>Введите перевод справа. Нажмите на служебный элемент под оригиналом, чтобы вставить его в поле. Сохраните регистр, число повторений, знаки &#96; и последовательности <code>\n</code>. Переводите только текст между знаками &#96;.</li>
+   <li>Кнопка «Убрать правку» вернёт перевод из старой версии или английский оригинал. В JSON записываются только ручные переводы. Остальным ключам соответствует пустая строка.</li>
+   <li>Выберите файл в списке рядом с «Скачать JSON» и скачайте каждый изменённый файл отдельно. Число рядом с именем показывает количество несохранённых строк. Сочетание Ctrl+S скачивает выбранный файл.</li>
+   <li>Замените соответствующий JSON в папке перевода этой игры, сохранив исходное имя, и отправьте изменения через pull request. Сам HTML в репозиторий добавлять не нужно.</li>
+   <li>Редактор работает локально. Браузер не запоминает правки после закрытия. Чтобы продолжить, откройте ранее скачанный JSON. Сохраняйте все файлы перед выходом.</li>
+  </ol>
+ </details>
+ <div class="flex between nav" id="top">
+  <div class="flex"><span id="count" aria-live="polite"></span><button class="mini" id="refresh">Обновить список</button></div>
+  <div class="flex pager"><button data-step="-1">Назад</button><span></span><button data-step="1">Далее</button></div>
+ </div>
+ <div id="rows"><p class="notice">Загрузка строк…</p></div>
+ <div class="flex between nav" id="bottom">
+  <button class="mini" id="up">К началу списка ↑</button>
+  <div class="flex pager"><button data-step="-1">Назад</button><span></span><button data-step="1">Далее</button></div>
+ </div>
+ <footer>Локальный редактор · Файлы игры остаются без изменений.</footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<script id="data" type="application/octet-stream">__DATA__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ru-RU');
+const pageSize = 18, groups = new Map(), pending = new Set();
+let data, visible, page = 0, timer, hintTimer;
+function element(tag, cls, text) {
+  const x = document.createElement(tag);
+  if (cls) x.className = cls;
+  if (text !== undefined) x.textContent = text;
+  return x;
+}
+function button(label, fn, cls = 'mini') {
+  const b = element('button', cls, label);
+  b.onclick = fn;
+  return b;
+}
+function hint(text) {
+  clearTimeout(hintTimer);
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  hintTimer = setTimeout(() => $('toast').hidden = true, 4300);
+}
+function decode() {
+  const raw = atob($('data').textContent.trim());
+  $('data').remove();
+  const bytes = new Uint8Array(raw.length);
+  for (let i=0; i<raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
+}
+function tokens(s) {
+  return s.match(/\$[A-Za-z0-9_]+\$|\[(?:Sim [Nn]ame|town name)\]|%s|<[^<>\r\n]+>|\x60|\\+n/g) || [];
+}
+function warning(r) {
+  const text = r.ru || r.base;
+  if (!text) return '';
+  if (/[\u0000-\u0009\u000b-\u001f\ufffd-\uffff\ud800-\udfff]/u.test(text)) return 'Удалите недопустимые или повреждённые символы.';
+  if (!text.trim()) return 'Поле содержит только пробелы.';
+  const actual = tokens(text), lost = [];
+  for (const token of tokens(r.en)) {
+    const n = actual.indexOf(token);
+    if (n === -1) lost.push(token);
+    else actual.splice(n,1);
+  }
+  if (!lost.length && !actual.length) {
+    for (const mark of '$<>') {
+      if (text.split(mark).length !== r.en.split(mark).length) return 'Проверьте количество знаков '+mark;
+    }
+  }
+  return [lost.length ? 'Пропущено — '+lost.join(' ') : '',
+          actual.length ? 'Лишнее — '+actual.join(' ') : ''].filter(Boolean).join(' · ');
+}
+function status(r) {
+  return r.ru ? 'manual' : r.base ? 'legacy' : 'missing';
+}
+function changed(r) {
+  if (r.ru === r.saved) pending.delete(r);
+  else pending.add(r);
+  r.warning = warning(r);
+}
+function counts(selected) {
+  const ready = data.reduce((n,r) => n + Number(Boolean(r.ru || r.base)), 0);
+  $('coverage').textContent = 'Переведено '+fmt(ready)+' из '+fmt(data.length);
+  $('percent').textContent = Math.floor(100*ready/(data.length || 1))+'%';
+  $('progress').max = data.length || 1;
+  $('progress').value = ready;
+  const counts = new Map();
+  for (const r of pending) counts.set(r.group, (counts.get(r.group)||0)+1);
+  $('dirty').textContent = pending.size ? 'Не сохранено строк — '+pending.size+' · файлов — '+counts.size : 'Нет несохранённых правок';
+  $('dirty').className = pending.size ? 'pending' : '';
+  for (const option of $('saveGroup').options) {
+    const n = counts.get(option.value);
+    const label = option.value+'.json'+(n ? '  ('+n+')' : '');
+    if (option.textContent !== label) option.textContent = label;
+  }
+  if (selected) $('saveGroup').value = selected;
+}
+function autosize(t) {
+  t.style.height = 'auto';
+  t.style.height = Math.min(t.scrollHeight+3,300)+'px';
+}
+function card(r) {
+  const article = element('article'), head = element('div','flex between');
+  const tags = element('div','flex'), state = element('span');
+  const file = button(r.group+'.json', () => {
+    $('group').value = r.group;
+    $('saveGroup').value = r.group;
+    filter();
+  },'file');
+  file.title = 'Показать только этот файл';
+  tags.append(file);
+  if (r.version !== 'original') tags.append(element('span','pill version',r.version==='new'?'Новая':'Изменена'));
+  tags.append(state);
+  head.append(element('code','key',r.id),tags);
+  const cols = element('div','cols'), left = element('div'), right = element('div');
+  const original = element('div','cap','Оригинал'), caption = element('div','cap','Перевод');
+  const t = element('textarea'), error = element('div','alert');
+  t.setAttribute('aria-label','Перевод '+r.id);
+  t.lang = 'ru';
+  t.rows = 2;
+  t.placeholder = 'Введите перевод…';
+  t.value = r.ru || r.base;
+  t.onfocus = () => $('saveGroup').value = r.group;
+  const remove = button('Убрать правку', () => {
+    if (r.ru && !confirm('Убрать ручной перевод этой строки?')) return;
+    t.value = r.base;
+    update();
+    t.focus();
+  });
+  function paint() {
+    const kind = status(r);
+    state.className = 'pill '+kind;
+    state.textContent = {manual:'Ручной',legacy:'Из старой версии',missing:'Без перевода'}[kind];
+    article.classList.toggle('changed',pending.has(r));
+    remove.disabled = !r.ru;
+    error.hidden = !r.warning;
+    error.textContent = r.warning;
+    t.setAttribute('aria-invalid',String(!!r.warning));
+  }
+  function update() {
+    r.ru = t.value === r.base ? '' : t.value;
+    changed(r);
+    counts(r.group);
+    paint();
+    autosize(t);
+  }
+  t.oninput = update;
+  t.onblur = () => {
+    if (!r.ru && r.base) { t.value = r.base; autosize(t); }
+  };
+  original.append(button('Вставить оригинал', () => {
+    if (t.value && t.value !== r.en && !confirm('Заменить содержимое поля английским оригиналом?')) return;
+    t.value = r.en;
+    update();
+    t.focus();
+  }));
+  caption.append(remove);
+  const source = element('div','source',r.en);
+  source.lang = 'en';
+  left.append(original,source);
+  const items = [...new Set(tokens(r.en))];
+  if (items.length) {
+    const buttons = element('div','flex tokens');
+    for (const token of items) {
+      const insert = button(token, () => {
+        t.focus();
+        t.setRangeText(token,t.selectionStart,t.selectionEnd,'end');
+        update();
+      },'token');
+      insert.title = 'Вставить в перевод';
+      buttons.append(insert);
+    }
+    left.append(buttons);
+  }
+  right.append(caption,t,error);
+  if (r.base) {
+    const base = element('details');
+    base.append(element('summary','','Перевод из старой версии'),element('div','source',r.base));
+    right.append(base);
+  }
+  cols.append(left,right);
+  article.append(head,cols);
+  paint();
+  return article;
+}
+function toTop() {
+  const sticky = getComputedStyle($('bar')).position === 'sticky';
+  window.scrollBy(0,$('top').getBoundingClientRect().top - (sticky ? $('bar').offsetHeight : 0) - 12);
+}
+function draw(scroll = true) {
+  const total = visible.length, pages = Math.ceil(total/pageSize);
+  page = Math.max(0,Math.min(page,pages-1));
+  const start = page*pageSize;
+  $('count').textContent = total ? fmt(start+1)+'–'+fmt(Math.min(start+pageSize,total))+' из '+fmt(total) : 'Ничего не найдено';
+  for (const pager of document.querySelectorAll('.pager')) {
+    pager.hidden = pages<2;
+    pager.querySelector('span').textContent = (page+1)+' / '+pages;
+    pager.firstElementChild.disabled = page===0;
+    pager.lastElementChild.disabled = page>=pages-1;
+  }
+  $('bottom').hidden = total===0;
+  $('rows').replaceChildren(...visible.slice(start,start+pageSize).map(card));
+  if (!total) $('rows').append(element('p','notice','Подходящих строк нет. Измените условия поиска или сбросьте фильтры.'));
+  $('rows').querySelectorAll('textarea').forEach(autosize);
+  if (scroll) toTop();
+}
+function filter(scroll=true, resetPage=true) {
+  clearTimeout(timer);
+  const q = $('query').value.trim().toLowerCase(), s = $('status').value, v = $('version').value;
+  const source = groups.get($('group').value) || data;
+  visible = source.filter(r => {
+    if (v && (v==='diff' ? r.version==='original' : r.version!==v)) return false;
+    if (s && (s==='dirty' ? !pending.has(r) : s==='warn' ? !r.warning : status(r)!==s)) return false;
+    return !q || r.search.includes(q) || r.ru.toLowerCase().includes(q);
+  });
+  if (resetPage) page=0;
+  draw(scroll);
+}
+// Numeric-looking IDs must keep source order, even when JS would sort object keys.
+function jsonText(rows) {
+  return '{\n'+rows.map(r => '  '+JSON.stringify(r.id)+': '+JSON.stringify(r.ru)).join(',\n')+'\n}\n';
+}
+function save() {
+  const group = $('saveGroup').value, rows = groups.get(group);
+  if (!rows) return;
+  const bad = rows.filter(r => r.ru && r.warning);
+  if (bad.length && !confirm('В файле '+group+'.json есть предупреждения ('+bad.length+'). Первое — '+bad[0].id+'\n'+bad[0].warning+'\n\nСкачать файл для дальнейшей правки?')) return;
+  const url = URL.createObjectURL(new Blob([jsonText(rows)],{type:'application/json;charset=utf-8'}));
+  const a = element('a');
+  a.href = url;
+  a.download = group+'.json';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),60000);
+  for (const r of rows) { r.saved = r.ru; pending.delete(r); }
+  counts(pending.size ? pending.values().next().value.group : group);
+  draw(false);
+  hint('Проверьте загрузку файла '+group+'.json');
+}
+async function load(file) {
+  if (!file) return;
+  try {
+    const obj = JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    if (!obj || Array.isArray(obj) || typeof obj !== 'object') throw new Error();
+    const group = file.name.replace(/\.json$/i,'');
+    const rows = groups.get(group);
+    if (!rows || rows.length!==Object.keys(obj).length ||
+        rows.some(r => !Object.prototype.hasOwnProperty.call(obj,r.id) || typeof obj[r.id]!=='string')) throw new Error();
+    if (rows.some(r => pending.has(r)) && !confirm('Заменить несохранённые правки в '+file.name+'?')) return;
+    for (const r of rows) {
+      r.ru = r.saved = obj[r.id].replace(/\r\n?/g,'\n');
+      changed(r);
+    }
+    $('group').value = group;
+    $('version').value = $('status').value = $('query').value = '';
+    counts(group);
+    filter();
+    hint('Открыт файл '+file.name);
+  } catch {
+    alert('Файл не подходит. Проверьте имя файла, игру и набор ключей. Имя должно совпадать с именем из списка без номера копии.');
+  }
+}
+function init() {
+  data = decode();
+  document.title = $('game').textContent+' · Редактор перевода';
+  for (const r of data) {
+    r.saved = r.ru;
+    r.search = [r.id,r.en,r.base].join('\n').toLowerCase();
+    changed(r);
+    if (!groups.has(r.group)) {
+      groups.set(r.group,[]);
+      for (const id of ['group','saveGroup']) $(id).add(new Option(r.group+'.json',r.group));
+    }
+    groups.get(r.group).push(r);
+  }
+  if (!data.some(r=>status(r)==='missing')) $('status').value = '';
+  $('save').disabled = $('open').disabled = !data.length;
+  $('save').onclick = save;
+  $('open').onclick = () => $('file').click();
+  $('file').onchange = e => { load(e.target.files[0]); e.target.value=''; };
+  $('query').oninput = () => { clearTimeout(timer); timer = setTimeout(() => filter(),160); };
+  for (const id of ['group','status','version']) $(id).onchange = () => {
+    if (id==='group' && $('group').value) $('saveGroup').value = $('group').value;
+    filter();
+  };
+  $('reset').onclick = () => {
+    $('query').value = $('status').value = $('version').value = $('group').value = '';
+    filter();
+  };
+  $('refresh').onclick = () => filter(true,false);
+  $('up').onclick = toTop;
+  for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => {
+    page += Number(b.dataset.step);
+    draw();
+  };
+  window.addEventListener('keydown',e => {
+    if ((e.ctrlKey || e.metaKey) && e.code==='KeyS') { e.preventDefault(); save(); }
+  });
+  window.addEventListener('beforeunload',e => {
+    if (pending.size) { e.preventDefault(); e.returnValue = ''; }
+  });
+  counts();
+  filter(false);
+}
+try { init(); } catch (e) {
+  $('rows').textContent='Не удалось загрузить данные. Создайте редактор заново и откройте его в современном браузере.';
+  console.error(e);
+}
+</script>
+</body>
+</html>

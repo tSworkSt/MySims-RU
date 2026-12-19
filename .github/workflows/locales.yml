@@ -1,0 +1,28 @@
+name: Check Russian translations
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  locales:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/check_privacy.py
+      - run: python3 tools/check.py
+      - name: Keep local game files out of the repository
+        run: |
+          if git ls-files | grep -Ei '(^|/)(_local|MySims-RU\.backup|drop-in)/|\.(str|xml|ttf|exe|dll|zip)$|(^|/)Translate\.html$'; then
+            echo "Remove generated or proprietary files."
+            exit 1
+          fi
+  compiler:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: cmd
+        run: |
+          "%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:exe /optimize+ /codepage:65001 /r:System.Web.Extensions.dll /r:System.Xml.Linq.dll /out:RuPatch.exe src\Patch.cs src\Tables.cs src\Font.cs

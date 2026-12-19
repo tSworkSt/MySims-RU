@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+# Empty token columns end with a tab.
+catalog/*.tsv whitespace=-blank-at-eol
