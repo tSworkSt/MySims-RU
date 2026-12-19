@@ -25,9 +25,11 @@
 
 Для полного набора доступных переводов Kingdom установите также MySims в той же библиотеке Steam. Если игры лежат отдельно, укажите папку MySims вручную. Подойдёт и старое издание для ПК с теми же русскими файлами. Без источника Kingdom получит только переводы участников. Патч не меняет исходные русские файлы, исполняемые файлы игр или сохранения.
 
-**Совместимость.** Сборка проверена на копиях игровых файлов. Отображение текста и длину строк в самой игре ещё нужно проверить. Если версия файлов отличается или другой мод уже поменял их, программа остановится. [Что делать в таком случае](TECHNICAL.md#recovery).
+**Совместимость.** Если версия файлов отличается или другой мод уже поменял их, программа остановится. [Что делать в таком случае](TECHNICAL.md#recovery).
 
 ## Приглашаем переводчиков
+
+**Помогите уместить реплики в окошки Kingdom!** При проверке в игре выяснилось, что у некоторых русских реплик обрезается конец. Мы сократили часть длинных фраз, но их ещё нужно проверить в игре. Если заметите такую реплику, [расскажите, где она встретилась](../../issues/new?template=translation.md). Укажите героя и первые слова фразы. Особенно пригодятся снимок окна диалога и ваш вариант покороче, в котором герой всё ещё звучит как он сам.
 
 В MySims уже переведена основная часть игры. В Kingdom по-русски можно пройти вступление, обучение и испытания со скипетром. Большинство следующих заданий и разговоров пока на английском.
 
@@ -49,6 +51,8 @@ This unofficial Windows patch uses the **English** slot in both Steam releases. 
 1. Close the game and extract the entire project. Place the project folder alongside the game's executable. Repeat for the second game if desired.
 2. Run **Install.cmd** in that folder, then play in **English**. The installer uses the Windows .NET Framework 4.x C# compiler. Keep the adjacent `MySims-RU.backup` folder for **Restore.cmd**.
 3. Kingdom looks for MySims in the same Steam library. For a different library or an older PC installation, [pass its folder explicitly](TECHNICAL.md). Without a matching donor, Kingdom uses only the 1,506 community entries.
+
+**Help shorten Kingdom dialogue.** Some Russian lines get cut off in the dialogue box. We’ve shortened a first batch and need playtesters. Please report the scene, speaker and first few words, ideally with a cropped screenshot. Shorter wording that keeps the character’s voice is especially welcome.
 
 **Help finish the translation.** Run **Translate.cmd** to generate an offline editor with English context from your installation. Choose a scene, save the edited JSON to the matching game folder under `locales/ru-RU`, and open a pull request. AI-assisted drafts need native-speaker review and in-game layout testing. [Contribution guide](CONTRIBUTING.md) · [Comparison, verification and recovery](TECHNICAL.md)
 

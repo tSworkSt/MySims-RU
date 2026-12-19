@@ -81,4 +81,4 @@ python tools\check.py
 python tools\test_install.py "..\MySims" "..\MySims Kingdom"
 ```
 
-No game was launched during these checks. In-game word wrapping, menu clipping, substitution of names, character input, gamepad glyphs and font selection need playtesting. Check a new save, an existing save, character creation, the building tutorial and the Kingdom opening with keyboard and controller. The patch does not change videos, artwork containing text, achievements, launcher text, platform overlays or saves.
+The automated checks do not launch either game. A player confirmed that Russian text displays in Kingdom and that some dialogue gets cut off. The first editing pass shortened 33 longer entries without changing the font, box dimensions or page breaks. These are candidates selected by length. The exact affected lines and the revised layout still need in-game verification. Check character names, controller prompts and the last word of each page. The patch does not change videos, artwork containing text, achievements, launcher text, platform overlays or saves.

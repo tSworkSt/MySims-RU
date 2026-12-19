@@ -471,7 +471,7 @@
   "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKFOUR_REVEAL": "Хм...",
   "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKONE_COMPLETE": "Великолепно, $PLAYERNAME$! Победа во втором испытании за тобой. Скажи, когда можно будет продолжить!",
   "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKONE_REVEAL": "Теперь, когда ваши палочки заряжены маной, пора учиться ими пользоваться… ",
-  "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKSIX_COMPLETE": "И с последним заданием $PLAYERNAME$ справляется блестяще! Не скажу, что меня это теперь удивляет...",
+  "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKSIX_COMPLETE": "$PLAYERNAME$ блестяще справляется и с последним заданием! Я даже не удивлён...",
   "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKSIX_REOPENED": "Что случилось с шестерёнками?!",
   "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKSIX_REPEAT": "Шестерёнки найдёшь в разделе «Механизмы»... Не забудь поставить одну на сам переключатель!",
   "STRING_DIALOG_TASKTALK_NPC_MARLIN_TASKSIX_REVEAL": "Пришло время последнего испытания...",
